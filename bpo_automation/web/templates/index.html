@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827"><title>BPO Decision Platform 2.0</title>
+  <link rel="icon" type="image/png" href="/static/unnamed.png">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">B</div><div><strong>BPO Decision</strong><small>PLATFORM 2.0</small></div></div>
+    <div class="nav-label">WORKSPACE</div>
+    <button class="nav-item active" data-view="dashboard"><span>▦</span> Dashboard</button>
+    <button class="nav-item" data-view="requests"><span>▤</span> Solicitudes</button>
+    <button class="nav-item" data-view="agents"><span>♙</span> Agentes y TMO</button>
+    <button class="nav-item" data-view="reports"><span>▧</span> Reportes</button>
+    <button class="nav-item" data-view="assistant"><span>✦</span> Asistente BPO</button>
+    <div class="sidebar-bottom"><span class="status-dot"></span> Excel conectado <small>Almacenamiento local</small></div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar"><div><div class="eyebrow">OPERACIONES / <span id="crumb">RESUMEN</span></div><h1 id="page-title">Dashboard operativo</h1></div><div class="top-actions"><span id="last-updated" class="muted">Cargando datos...</span><button class="btn btn-quiet" id="refresh">↻ Actualizar</button></div></header>
+    <div id="notice" class="notice hidden" role="status"></div>
+
+    <section class="view active" id="view-dashboard">
+      <article class="panel upload-panel" id="upload-zone">
+        <div class="upload-icon">⇧</div><div><h3>Importar base de datos</h3><p>Arrastra aquí tu archivo Excel (.xlsx) o selecciónalo. Se validará antes de usarlo.</p></div>
+        <label class="btn btn-primary upload-button">Seleccionar Excel<input id="excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
+        <div id="upload-status" class="muted upload-status" aria-live="polite">Archivo actual: base configurada</div>
+      </article>
+      <div class="section-heading"><div><h2>Resumen de operación</h2><p>Indicadores de solicitudes, prioridades y rendimiento.</p></div><span class="pill">EN VIVO · EXCEL</span></div>
+      <div class="kpi-grid" id="kpis"></div>
+      <div class="content-grid">
+        <article class="panel"><div class="panel-head"><div><h3>Solicitudes por prioridad</h3><p>Distribución del volumen actual</p></div></div><div id="priority-chart" class="bar-chart"></div></article>
+        <article class="panel"><div class="panel-head"><div><h3 id="agent-chart-title">Rendimiento TMO</h3><p id="agent-chart-description">Promedio por agente frente a la meta</p></div><div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px"><span class="target-chip" id="target-chip">Meta: 75 s</span><button class="btn btn-quiet" id="agent-metric-toggle" type="button">Ver rendimiento %</button><button class="btn btn-primary" data-agent-chart-type="bar" type="button" aria-pressed="true">Barras</button><button class="btn btn-quiet" data-agent-chart-type="line" type="button" aria-pressed="false">Línea</button></div></div><div id="agent-chart" class="agent-bars"></div></article>
+      </div>
+      <article class="panel"><div class="panel-head"><div><h3>Solicitudes prioritarias</h3><p>Casos que requieren seguimiento</p></div><button class="text-button" data-goto="requests">Ver todas →</button></div><div class="table-wrap"><table><thead><tr><th>ID</th><th>Cliente</th><th>Categoría</th><th>Prioridad</th><th>Urgencia</th><th>SLA</th><th>Estado</th></tr></thead><tbody id="priority-table"></tbody></table></div></article>
+    </section>
+
+    <section class="view" id="view-requests">
+      <div class="section-heading"><div><h2>Gestión de solicitudes</h2><p>Consulta, registra y actualiza los casos del libro Excel.</p></div><button class="btn btn-primary" id="toggle-request-form">＋ Nueva solicitud</button></div>
+      <form id="request-form" class="panel form-grid hidden">
+        <label>Cliente<input name="customer" required maxlength="160"></label><label>Categoría<input name="category" required value="Soporte técnico"></label>
+        <label>Tipo de cliente<select name="customer_tier"><option>Standard</option><option>Basic</option><option>Premium</option></select></label><label>Urgencia (1–10)<input name="urgency" type="number" min="1" max="10" value="5" required></label>
+        <label>SLA (horas)<input name="sla_hours" type="number" min="0" step="0.5" value="8" required></label><label>Estado<select name="status"><option>Open</option><option>In progress</option><option>Pending</option><option>Resolved</option></select></label>
+        <label class="full">Descripción<input name="issue" required maxlength="1000"></label><div class="form-actions"><button class="btn btn-primary" type="submit">Guardar solicitud</button><button class="btn btn-quiet" type="button" id="cancel-request">Cancelar</button></div>
+      </form>
+      <div class="panel"><div class="toolbar"><input id="request-search" class="search" type="search" placeholder="Buscar ID, cliente o categoría..."><select id="priority-filter"><option value="">Todas las prioridades</option><option>CRITICAL</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option></select><select id="status-filter"><option value="">Todos los estados</option><option>Open</option><option>In progress</option><option>Pending</option><option>Resolved</option></select></div><div class="table-wrap"><table><thead><tr><th>ID</th><th>Cliente / asunto</th><th>Categoría</th><th>Prioridad</th><th>Score</th><th>SLA (h)</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="requests-table"></tbody></table></div><div class="table-foot" id="request-count"></div></div>
+    </section>
+
+    <section class="view" id="view-agents">
+      <div class="section-heading"><div><h2>Agentes y rendimiento TMO</h2><p>Seguimiento del tiempo medio de operación por agente.</p></div><button class="btn btn-primary" id="toggle-agent-form">＋ Registrar medición</button></div>
+      <form id="agent-form" class="panel form-grid hidden"><label>Agente<input name="agent_name" required></label><label>ID de solicitud<input name="request_id" required></label><label>Tiempo de proceso (segundos)<input name="process_seconds" type="number" min="0" step="0.1" required></label><div class="form-actions"><button class="btn btn-primary" type="submit">Guardar medición</button><button class="btn btn-quiet" type="button" id="cancel-agent">Cancelar</button></div></form>
+      <div class="kpi-grid" id="agent-kpis"></div><article class="panel"><div class="panel-head"><div><h3>Rendimiento individual</h3><p>Comparación de TMO promedio con la meta configurada.</p></div></div><div class="table-wrap"><table><thead><tr><th>Agente</th><th>Casos válidos</th><th>TMO promedio</th><th>Meta</th><th>Dentro de meta</th><th>Estado</th></tr></thead><tbody id="agents-table"></tbody></table></div></article>
+    </section>
+
+    <section class="view" id="view-reports">
+      <div class="section-heading"><div><h2>Centro de reportes</h2><p>Genera los entregables con el motor original de reportes.</p></div><button class="btn btn-primary" id="generate-report">Generar reportes</button></div>
+      <article class="panel"><div class="panel-head"><div><h3>Archivos disponibles</h3><p>Los archivos se guardan en la carpeta output/.</p></div></div><div class="report-list"><a href="/api/reports/BPO_Metricas.xlsx"><span class="file-icon">XLS</span><span><b>Reporte de métricas</b><small>BPO_Metricas.xlsx · Excel</small></span><strong>Descargar ↓</strong></a><a href="/api/reports/BPO_Dashboard.html"><span class="file-icon html">HTML</span><span><b>Dashboard exportable</b><small>BPO_Dashboard.html · HTML</small></span><strong>Descargar ↓</strong></a><a href="/api/reports/reporte.txt"><span class="file-icon txt">TXT</span><span><b>Resumen ejecutivo</b><small>reporte.txt · Texto</small></span><strong>Descargar ↓</strong></a></div></article>
+      <div class="callout"><b>Envío de correo desactivado desde la interfaz.</b><p>La generación web no envía correos ni utiliza credenciales SMTP. El envío existente por CLI se conserva por separado y requiere ejecución explícita.</p></div>
+    </section>
+    <section class="view" id="view-assistant">
+      <div class="section-heading"><div><h2>Asistente de operaciones</h2><p>Consulta prioridades, SLA y rendimiento TMO con base en el Excel activo.</p></div><span class="pill">ASISTENTE LOCAL</span></div>
+      <article class="panel chat-panel">
+        <div class="chat-intro"><div class="chat-avatar">✦</div><div><b>Asistente BPO</b><p>Respuestas basadas en las reglas y los datos de tu operación. No requiere API externa.</p></div></div>
+        <div id="chat-messages" class="chat-messages" aria-live="polite"><div class="chat-bubble assistant">¡Hola! Puedo ayudarte a revisar prioridades, SLA, TMO y próximos pasos. ¿Qué necesitas analizar?</div></div>
+        <form id="chat-form" class="chat-form"><input id="chat-input" maxlength="1000" placeholder="Ej. ¿Qué solicitudes debo atender primero?" required><button class="btn btn-primary" type="submit">Enviar ↑</button></form>
+        <div class="chat-suggestions"><button class="text-button" data-chat-prompt="Dame recomendaciones para priorizar los casos">Recomendar prioridades</button><button class="text-button" data-chat-prompt="¿Cómo está el TMO de los agentes?">Revisar TMO</button><button class="text-button" data-chat-prompt="¿Qué casos tienen SLA próximo a vencer?">Revisar SLA</button></div>
+      </article>
+    </section>
+    <footer> BPO Decision Platform 2.1 <span>·</span> FastAPI + Excel <span>·</span> Entorno local</footer>
+  </main>
+</div>
+<script src="/static/app.js"></script>
+</body></html>
